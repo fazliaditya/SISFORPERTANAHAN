@@ -1,0 +1,66 @@
+name: terraloka-firelens
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-terraloka}
+      POSTGRES_USER: ${POSTGRES_USER:-terraloka}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-GantiPasswordDatabase123}
+    ports:
+      - "5433:5432"
+    volumes:
+      - terraloka_firelens_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-terraloka} -d ${POSTGRES_DB:-terraloka}"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${POSTGRES_DB:-terraloka}
+      DB_USER: ${POSTGRES_USER:-terraloka}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-GantiPasswordDatabase123}
+      JWT_SECRET: ${JWT_SECRET:-GantiDenganSecretAcakMinimal32KarakterUntukProduksi}
+      JWT_EXPIRE_MINUTES: ${JWT_EXPIRE_MINUTES:-720}
+      SUPERADMIN_EMAIL: ${SUPERADMIN_EMAIL:-superadmin@webgis.local}
+      SUPERADMIN_PASSWORD: ${SUPERADMIN_PASSWORD:-GantiSuperAdmin123!}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@webgis.local}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-GantiAdmin123!}
+      USER_EMAIL: ${USER_EMAIL:-user@webgis.local}
+      USER_PASSWORD: ${USER_PASSWORD:-GantiUser123!}
+      GUEST_EMAIL: ${GUEST_EMAIL:-guest@webgis.local}
+      GUEST_PASSWORD: ${GUEST_PASSWORD:-GantiGuest123!}
+    ports:
+      - "8001:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=5)"]
+      interval: 10s
+      timeout: 6s
+      retries: 30
+      start_period: 90s
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    ports:
+      - "5173:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/ || exit 1"]
+      interval: 10s
+      timeout: 4s
+      retries: 10
+
+volumes:
+  terraloka_firelens_pgdata:

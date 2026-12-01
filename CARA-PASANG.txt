@@ -1,0 +1,28 @@
+PEMASANGAN WEBGIS TERRALOKA — PAKET SOURCE CODE REVISI UI FINAL
+
+1. Buat salinan cadangan folder proyek lama jika sudah pernah dipasang.
+2. Ekstrak folder Terraloka_Firelens_Adapted dari ZIP ke lokasi yang diinginkan, misalnya:
+   D:\SISFOR\Terraloka_Firelens_Adapted
+3. Buka Docker Desktop dan tunggu sampai statusnya berjalan.
+4. Buka PowerShell, lalu masuk ke folder proyek:
+   cd "D:\SISFOR\Terraloka_Firelens_Adapted"
+5. Jalankan seluruh layanan:
+   docker compose up -d --build
+6. Periksa status:
+   docker compose ps
+7. Buka WebGIS:
+   http://localhost:5173
+8. Jika tampilan lama masih tersimpan di browser, tekan Ctrl+F5.
+
+PENTING:
+- Jangan menjalankan docker compose down -v karena perintah tersebut dapat menghapus volume database PostgreSQL.
+- Jika sudah memiliki database, data tetap aman selama tidak menggunakan docker compose down -v. Untuk fitur pendaftaran, wajib memperbarui file backend/app/main.py dan seluruh folder frontend (termasuk revision.css dan Dockerfile), lalu build ulang. Jangan mengganti .env tanpa memeriksa konfigurasi sebelumnya.
+- Jika ini pemasangan baru, periksa .env dan ganti password contoh sebelum dipakai di jaringan publik.
+- Port layanan pada konfigurasi ini: frontend 5173, backend 8001, database 5433.
+- Paket ini mempertahankan konfigurasi Docker, backend, dan data awal yang disertakan dalam source code.
+
+REVISI 18 NOVEMBER 2026:
+- Klik Masuk lalu pilih tab Buat akun untuk mendaftarkan Tamu/Pengguna.
+- Registrasi Admin/Superadmin tidak diizinkan dari formulir publik atau API publik.
+- Status Terhubung telah dihapus, panel peta dirapikan, dan legenda hanya menampilkan layer tercentang.
+- Jika tampilan belum berubah, ulangi docker compose up --build -d dan muat ulang browser Ctrl+F5.
